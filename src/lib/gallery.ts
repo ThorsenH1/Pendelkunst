@@ -32,14 +32,15 @@ export async function savePainting(
   thumbCanvas.height = 256;
   const thumbCtx = thumbCanvas.getContext('2d')!;
   thumbCtx.drawImage(offscreenCanvas, 0, 0, 256, 256);
-  const thumbnail = await new Promise<Blob>((res) =>
-    thumbCanvas.toBlob((b) => res(b!), 'image/jpeg', 0.8),
+  // Capture all three pieces before yielding. Playback may resume while the
+  // browser encodes the two bitmaps.
+  const snapshot = points.slice();
+  const encode = (c: HTMLCanvasElement, type: string) => new Promise<Blob>((resolve, reject) =>
+    c.toBlob(b => b ? resolve(b) : reject(new Error('Bildet kunne ikke lagres')), type, 0.8),
   );
-
-  // Full image as PNG
-  const fullImage = await new Promise<Blob>((res) =>
-    offscreenCanvas.toBlob((b) => res(b!), 'image/png'),
-  );
+  const [thumbnail, fullImage] = await Promise.all([
+    encode(thumbCanvas, 'image/jpeg'), encode(offscreenCanvas, 'image/png'),
+  ]);
 
   const painting: SavedPainting = {
     id,
@@ -47,7 +48,7 @@ export async function savePainting(
     date: Date.now(),
     thumbnail,
     fullImage,
-    points,
+    points: snapshot,
     settings,
   };
 

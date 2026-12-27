@@ -4,6 +4,7 @@
 # Treat binary assets as binary (no EOL normalization / diffing).
 *.png binary
 *.jpg binary
+*.hdr binary
 *.jpeg binary
 *.ico binary
 *.webp binary
