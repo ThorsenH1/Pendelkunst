@@ -3,33 +3,31 @@ import { PresetConfig, SimulationSettings } from './types';
 export function createDefaultSettings(): SimulationSettings {
   return {
     pendulum: {
-      stringLength: 1.0,       // 1 m string -> omega ~ 3.13 rad/s, T ~ 2 s
-      frequencyRatio: 1.02,    // slight Y-string precession -> gentle rosette
-      damping: 0.0032,
+      stringLength: 1.25,
+      frequencyRatio: 1,
+      damping: 0.008,
     },
     paint: {
-      holes: [{ offsetX: 0, offsetY: 0, color: '#1a1a2e', thickness: 1 }],
+      holes: [{ offsetX: 0, offsetY: 0, color: '#173ec1', thickness: 1 }],
       baseThickness: 3,
       brushType: 'bucket',
       splashEnabled: true,
       splashIntensity: 0.5,
-      opacity: 0.85,
-      viscosity: 0.5,
-      bucketCapacity: 55,
+      opacity: 0.96,
+      viscosity: 0.35,
+      bucketCapacity: 75,
       wetBlend: false,
     },
     symmetry: { mode: 'none', rotationalOrder: 4 },
     canvasMotion: { mode: 'still', speed: 1, amplitude: 0.3, damping: 0.003 },
-    dropPosition: { x: 0.8, y: 0 },
-    // Gentle CCW toss (a true 'drop' paints a narrow precessing fan — realistic
-    // but sparse; the classic full rosette needs a slight circular launch).
+    dropPosition: { x: 0.73, y: 0.12 },
     throwMode: 'throw-ccw',
-    throwSpeed: 0.7,
+    throwSpeed: 0.62,
     speed: 1,
-    backgroundColor: '#faf8f5',
-    paperTexture: 0,
+    backgroundColor: '#ffffff',
+    paperTexture: 0.35,
     seed: 1,
-    paintShadow: false,
+    paintShadow: true,
     showRig: true,
   };
 }
@@ -46,7 +44,7 @@ export const presets: PresetConfig[] = [
     description: 'Klassisk pendelmønster som i virale videoer',
     emoji: '🌹',
     settings: {
-      pendulum: { stringLength: 1.0, frequencyRatio: 1.022, damping: 0.0026 },
+      pendulum: { stringLength: 1.1, frequencyRatio: 1, damping: 0.007 },
       paint: {
         holes: [
           { offsetX: 0, offsetY: 0, color: '#e63946', thickness: 1.2 },
@@ -55,9 +53,9 @@ export const presets: PresetConfig[] = [
         ],
         baseThickness: 3.5, brushType: 'bucket', splashEnabled: true, splashIntensity: 0.55, opacity: 0.8, viscosity: 0.35, bucketCapacity: 65,
       },
-      dropPosition: { x: 0.82, y: 0.05 },
+      dropPosition: { x: 0.705, y: 0.05 },
       throwMode: 'throw-ccw',
-      throwSpeed: 0.7,
+      throwSpeed: 0.48,
       backgroundColor: '#fefae0',
     },
   },
@@ -67,7 +65,7 @@ export const presets: PresetConfig[] = [
     description: 'Lang snor og jordfarger — rolig, naturlig rosett',
     emoji: '🌿',
     settings: {
-      pendulum: { stringLength: 1.5, frequencyRatio: 1.006, damping: 0.0024 },
+      pendulum: { stringLength: 1.55, frequencyRatio: 1.017, damping: 0.011 },
       paint: {
         holes: [
           { offsetX: 0, offsetY: 0, color: '#606c38', thickness: 1.1 },
@@ -76,9 +74,9 @@ export const presets: PresetConfig[] = [
         ],
         baseThickness: 4, brushType: 'drip-stick', splashEnabled: true, splashIntensity: 0.3, opacity: 0.8, viscosity: 0.55, bucketCapacity: 70,
       },
-      dropPosition: { x: 0.8, y: 0.08 },
+      dropPosition: { x: 0.81, y: 0.08 },
       throwMode: 'throw-ccw',
-      throwSpeed: 0.7,
+      throwSpeed: 0.72,
       backgroundColor: '#fefae0',
     },
   },
@@ -88,7 +86,7 @@ export const presets: PresetConfig[] = [
     description: 'Tette, presise linjer som tegner skarpe figurer',
     emoji: '📐',
     settings: {
-      pendulum: { stringLength: 0.95, frequencyRatio: 1.005, damping: 0.003 },
+      pendulum: { stringLength: 1.22, frequencyRatio: 1.48, damping: 0.006 },
       paint: {
         holes: [
           { offsetX: 0, offsetY: 0, color: '#264653', thickness: 1.0 },
@@ -96,9 +94,9 @@ export const presets: PresetConfig[] = [
         ],
         baseThickness: 2.8, brushType: 'bucket', splashEnabled: false, splashIntensity: 0, opacity: 0.8, viscosity: 0.45, bucketCapacity: 45,
       },
-      dropPosition: { x: 0.82, y: 0 },
+      dropPosition: { x: 0.69, y: 0 },
       throwMode: 'throw-ccw',
-      throwSpeed: 0.7,
+      throwSpeed: 0.78,
       backgroundColor: '#ffffff',
     },
   },
@@ -108,7 +106,7 @@ export const presets: PresetConfig[] = [
     description: 'Tett, vevd stjernemønster som fyller lerretet',
     emoji: '🌀',
     settings: {
-      pendulum: { stringLength: 0.6, frequencyRatio: 1.0907, damping: 0.0025 },
+      pendulum: { stringLength: 0.93, frequencyRatio: 1.125, damping: 0.0065 },
       paint: {
         holes: [
           { offsetX: 0, offsetY: 0, color: '#9b2226', thickness: 1.0 },
@@ -118,9 +116,9 @@ export const presets: PresetConfig[] = [
         ],
         baseThickness: 3.4, brushType: 'marker', splashEnabled: true, splashIntensity: 0.45, opacity: 0.8, viscosity: 0.3, bucketCapacity: 90,
       },
-      dropPosition: { x: 0.9, y: -0.2 },
+      dropPosition: { x: 0.64, y: -0.18 },
       throwMode: 'throw-ccw',
-      throwSpeed: 0.95,
+      throwSpeed: 0.77,
       backgroundColor: '#f5f0eb',
     },
   },
@@ -130,14 +128,14 @@ export const presets: PresetConfig[] = [
     description: 'Ren, rolig spiral — meditativt og enkelt',
     emoji: '🧘',
     settings: {
-      pendulum: { stringLength: 1.2, frequencyRatio: 1.0, damping: 0.0034 },
+      pendulum: { stringLength: 1.4, frequencyRatio: 1, damping: 0.009 },
       paint: {
         holes: [{ offsetX: 0, offsetY: 0, color: '#2b2d42', thickness: 1 }],
         baseThickness: 3.0, brushType: 'marker', splashEnabled: false, splashIntensity: 0, opacity: 0.95, viscosity: 0.8, bucketCapacity: 50,
       },
-      dropPosition: { x: 0.78, y: 0 },
+      dropPosition: { x: 0.81, y: 0 },
       throwMode: 'throw-ccw',
-      throwSpeed: 0.95,
+      throwSpeed: 1,
       backgroundColor: '#edf2f4',
     },
   },
@@ -147,7 +145,7 @@ export const presets: PresetConfig[] = [
     description: 'Lang, sakte spiral-ring med kosmiske farger',
     emoji: '🌌',
     settings: {
-      pendulum: { stringLength: 1.5, frequencyRatio: 1.004, damping: 0.0012 },
+      pendulum: { stringLength: 1.46, frequencyRatio: 1.006, damping: 0.006 },
       paint: {
         holes: [
           { offsetX: 0, offsetY: 0, color: '#7209b7', thickness: 1.0 },
@@ -156,9 +154,9 @@ export const presets: PresetConfig[] = [
         ],
         baseThickness: 2.5, brushType: 'squeeze', splashEnabled: true, splashIntensity: 0.35, opacity: 0.85, viscosity: 0.4, bucketCapacity: 70,
       },
-      dropPosition: { x: 0.8, y: 0.2 },
+      dropPosition: { x: 0.75, y: 0.2 },
       throwMode: 'throw-cw',
-      throwSpeed: 1.1,
+      throwSpeed: 0.98,
       backgroundColor: '#0d1b2a',
     },
   },
@@ -168,7 +166,7 @@ export const presets: PresetConfig[] = [
     description: 'Kronblad-rosett i varme blomsterfarger',
     emoji: '🌸',
     settings: {
-      pendulum: { stringLength: 0.85, frequencyRatio: 1.006, damping: 0.0032 },
+      pendulum: { stringLength: 1.02, frequencyRatio: 1.0, damping: 0.004 },
       paint: {
         holes: [
           { offsetX: 0, offsetY: 0, color: '#ff006e', thickness: 1.0 },
@@ -176,9 +174,9 @@ export const presets: PresetConfig[] = [
         ],
         baseThickness: 3, brushType: 'squeeze', splashEnabled: false, splashIntensity: 0, opacity: 0.85, viscosity: 0.55, bucketCapacity: 45,
       },
-      dropPosition: { x: 0.82, y: 0.03 },
+      dropPosition: { x: 0.681, y: 0.03 },
       throwMode: 'throw-ccw',
-      throwSpeed: 0.7,
+      throwSpeed: 0.4,
       backgroundColor: '#fff8f0',
     },
   },
@@ -188,7 +186,7 @@ export const presets: PresetConfig[] = [
     description: 'Alle regnbuens farger i en sirkel-rosett',
     emoji: '🌈',
     settings: {
-      pendulum: { stringLength: 0.9, frequencyRatio: 1.035, damping: 0.0028 },
+      pendulum: { stringLength: 1.36, frequencyRatio: 1, damping: 0.009 },
       paint: {
         holes: [
           { offsetX: 0, offsetY: -0.035, color: '#ff0000', thickness: 0.9 },
@@ -199,11 +197,11 @@ export const presets: PresetConfig[] = [
           { offsetX: -0.025, offsetY: 0.025, color: '#4400cc', thickness: 0.8 },
           { offsetX: -0.035, offsetY: 0, color: '#8800cc', thickness: 0.9 },
         ],
-        baseThickness: 5.5, brushType: 'squeeze', splashEnabled: true, splashIntensity: 0.5, opacity: 0.85, viscosity: 0.35, bucketCapacity: 90,
+        baseThickness: 3.2, brushType: 'squeeze', splashEnabled: true, splashIntensity: 0.5, opacity: 0.85, viscosity: 0.35, bucketCapacity: 90,
       },
-      dropPosition: { x: 0.75, y: 0.12 },
+      dropPosition: { x: 0.735, y: 0.12 },
       throwMode: 'throw-ccw',
-      throwSpeed: 0.9,
+      throwSpeed: 0.82,
       backgroundColor: '#fafafa',
     },
   },
@@ -274,7 +272,7 @@ export function randomSettings(): SimulationSettings {
     color: fg[i % fg.length],
     thickness: rnd(0.7, 1.3),
   }));
-  // Mostly throws — a true drop paints a narrow rotating fan (kept as spice).
+  // Mostly throws — an unassisted drop starts at rest.
   const isThrow = Math.random() < 0.85;
   const throwMode = isThrow ? (Math.random() < 0.5 ? 'throw-cw' : 'throw-ccw') : 'drop';
   const rotational = Math.random() < 0.25;
@@ -293,7 +291,7 @@ export function randomSettings(): SimulationSettings {
       // Keep close to 1.0 — Airy precession draws the rosette; large detuning
       // shears the pattern into moiré bands. Occasional Lissajous ratios for variety.
       frequencyRatio: Math.random() < 0.85 ? rnd(1.0, 1.025) : pick([1.5, 5 / 3, 2.0]),
-      damping: rnd(0.0012, 0.0038),
+      damping: rnd(0.008, 0.023),
     },
     paint: {
       holes,

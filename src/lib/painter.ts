@@ -177,7 +177,31 @@ function drawStrokeShadow(
 // BRUSH-TYPE STROKE RENDERERS  (all deterministic via rng)
 // ═══════════════════════════════════════════════════════════
 
-/** Bucket hole: thick blobby paint, irregular edges, pools at slow points */
+/** A bead laid down by the physical jet. Its radius already includes flow,
+ * speed and surface spread. Trace the meniscus on the side facing the window. */
+function pour(ctx: CanvasRenderingContext2D, a: { x: number; y: number },
+  b: { x: number; y: number }, r: number, p: PaintPoint) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const k = Math.sign(dy - dx) / Math.hypot(dx, dy);
+  ctx.save();
+  ctx.lineCap = 'round';
+  function line(x: number, y: number, width: number, color: string, alpha: number) {
+    ctx.globalAlpha = p.opacity * alpha;
+    ctx.lineWidth = width;
+    ctx.strokeStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(a.x+x, a.y+y);
+    ctx.lineTo(b.x+x, b.y+y);
+    ctx.stroke();
+  }
+  if (p.shadow) line(0.18*r, 0.27*r, 2.17*r, '#261f19', 0.09);
+  line(0, 0, 2*r, p.color, 1);
+  line(0.77*dy*k*r, -0.77*dx*k*r, 0.35*r, '#181323', 0.15);
+  line(-0.52*dy*k*r, 0.52*dx*k*r, 0.22*r, '#ffffff', 0.15);
+  ctx.restore();
+}
+
+/** Original bucket brush for replaying saved works. */
 function strokeBucket(
   ctx: CanvasRenderingContext2D,
   x1: number, y1: number, x2: number, y2: number,
@@ -540,7 +564,7 @@ export function drawThickStroke(
   seed: number = 1,
   shadow: boolean = false,
 ) {
-  if (radius < 0.3) return;
+  if (radius <= 0) return;
   const rng = mulberry32(seed);
 
   if (shadow) drawStrokeShadow(ctx, x1, y1, x2, y2, radius, opacity, brushType);
@@ -654,7 +678,7 @@ export function drawSplashSplat(
   seed: number,
   shadow: boolean = false,
 ) {
-  if (r < 0.2) return;
+  if (r <= 0) return;
   const rng = mulberry32(seed);
   ctx.save();
 
@@ -866,7 +890,7 @@ export function drawPaintBlob(
 // live canvas — true WYSIWYG export.
 // ═══════════════════════════════════════════════════════════
 
-function renderOnePoint(
+export function renderOnePoint(
   ctx: CanvasRenderingContext2D,
   p: PaintPoint,
   canvasSize: number,
@@ -897,6 +921,13 @@ function renderOnePoint(
   }
 
   if (p.isSplash) {
+    if (p.impact) {
+      const copies = getSymmetryTransforms(x2, y2, canvasSize, sym);
+      copies.forEach(({ x, y }, i) => drawSplashSplat(ctx, x, y, r, p.color, p.opacity,
+        p.vx ?? 0, p.vy ?? 0, visc, copySeed(baseSeed, i), p.shadow));
+      ctx.globalCompositeOperation = 'source-over';
+      return;
+    }
     if (p.decay != null) {
       // Droplet point: replay the deterministic flight, splat at the landing.
       drawSplashTrail(
@@ -931,7 +962,8 @@ function renderOnePoint(
       const t2 = getSymmetryTransforms(x2, y2, canvasSize, sym);
       const t1 = getSymmetryTransforms(x1, y1, canvasSize, sym);
       for (let i = 0; i < t2.length; i++) {
-        drawThickStroke(ctx, t1[i].x, t1[i].y, t2[i].x, t2[i].y, r, p.color, p.opacity, visc, brush, spd, copySeed(baseSeed, i), p.shadow === true);
+        if (p.poured) pour(ctx, t1[i], t2[i], r, p);
+        else drawThickStroke(ctx, t1[i].x, t1[i].y, t2[i].x, t2[i].y, r, p.color, p.opacity, visc, brush, spd, copySeed(baseSeed, i), p.shadow === true);
       }
     }
   }

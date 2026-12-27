@@ -28,7 +28,7 @@ const STEPS: Array<{ emoji: string; title: string; text: string }> = [
   {
     emoji: '🤲',
     title: '5. Slipp eller kast',
-    text: 'Hold fingeren over hullet, trekk koppen ut til siden og slipp rett — da tegnes en smal vifte som sakte roterer («Slipp» i appen). Gi den et lite dytt sidelengs, så åpner banen seg til de klassiske runde rosettene («Kast»). Jo lenger ut du starter, jo mer energi og større mønster.',
+    text: 'Trekk koppen ut til siden. Et rent slipp gir en rett sving frem og tilbake når snora henger fritt. Et dytt på tvers av denne retningen åpner banen til en ellipse. I appen velger du «Kast» og justerer farten. Ved store utslag kan malingen lande utenfor arket.',
   },
   {
     emoji: '⏳',

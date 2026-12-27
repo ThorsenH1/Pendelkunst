@@ -49,7 +49,16 @@ function HomeInner() {
   const [showExport, setShowExport] = useState(false);
   const [showGallery, setShowGallery] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
-  const [showPanel, setShowPanel] = useState(true);
+  const [showPanel, setShowPanel] = useState(false);
+  const starting = useRef(false);
+  const initialized = useRef(false);
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 980px)');
+    const adapt = () => setShowPanel(desktop.matches);
+    adapt();
+    desktop.addEventListener('change', adapt);
+    return () => desktop.removeEventListener('change', adapt);
+  }, []);
   const [saveMsg, setSaveMsg] = useState('');
   const [toast, setToast] = useState('');
   const [loadImage, setLoadImage] = useState<Blob | null>(null);
@@ -72,10 +81,12 @@ function HomeInner() {
   // On mount: load a shared setup from the URL fragment if present, otherwise roll
   // a fresh seed. (Runs after mount, not in the initializer — SSR/hydration must match.)
   useEffect(() => {
+    if (initialized.current) return;
+    initialized.current = true;
     const shared = readShareFromLocation();
     if (shared) {
       setSettings(shared);
-      showToast('Delt oppsett lastet inn — trykk Start for å male 🎨');
+      showToast('Delt oppsett er klart');
       // Strip the fragment so later edits aren't confused with the old link.
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
     } else {
@@ -112,7 +123,7 @@ function HomeInner() {
 
   const handleSave = useCallback(async () => {
     const canvas = offscreenRef.current;
-    if (!canvas) return;
+    if (!canvas || loadImage) return;
     setSaveMsg('Lagrer...');
     try {
       await savePainting(canvas, pointsRef.current, settings);
@@ -122,7 +133,7 @@ function HomeInner() {
       setSaveMsg('Feil ved lagring');
       setTimeout(() => setSaveMsg(''), 2000);
     }
-  }, [settings]);
+  }, [settings, loadImage]);
 
   // Snapshot the canvas before a new layer so it can be undone.
   const snapshotLayer = useCallback(async () => {
@@ -140,11 +151,15 @@ function HomeInner() {
 
   // Start a fresh run or a new layer (snapshots first so it is undoable).
   const handleStartLayer = useCallback(async () => {
+    if (starting.current || loadImage) return;
+    starting.current = true;
     await snapshotLayer();
+    starting.current = false;
     setSimState('running');
-  }, [snapshotLayer]);
+  }, [snapshotLayer, loadImage]);
 
   const handleUndo = useCallback(() => {
+    if (loadImage || starting.current) return;
     const snap = undoStack.current.pop();
     setCanUndo(undoStack.current.length > 0);
     if (!snap) return;
@@ -155,15 +170,17 @@ function HomeInner() {
     } else {
       setSimState('idle');
     }
-  }, []);
+  }, [loadImage]);
 
   const handleNewPainting = useCallback(() => {
+    setLoadImage(null);
     undoStack.current = [];
     setCanUndo(false);
     setSimState('idle');
   }, []);
 
   const handleRandomize = useCallback(() => {
+    setLoadImage(null);
     undoStack.current = [];
     setCanUndo(false);
     setSimState('idle');
@@ -185,14 +202,21 @@ function HomeInner() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+      if (target && (target.matches('input,textarea,select') || target.isContentEditable)) return;
+      if (e.key === ' ' && target?.closest('button,summary')) return;
+      if (e.repeat || e.altKey) return;
       if (showExport || showGallery || showHelp) return;
 
       if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) {
-        if (canUndo) { e.preventDefault(); handleUndo(); }
+        if (canUndo && simState !== 'running') { e.preventDefault(); handleUndo(); }
         return;
       }
+      if (e.metaKey || e.ctrlKey) return;
+      if (document.fullscreenElement && ['g', 'e', '?'].includes(e.key.toLowerCase())) {
+        void document.exitFullscreen();
+      }
       switch (e.key) {
+        case 'Escape': if (window.innerWidth < 980) setShowPanel(false); break;
         case ' ':
           e.preventDefault();
           if (simState === 'idle' || simState === 'done') handleStartLayer();
@@ -218,78 +242,21 @@ function HomeInner() {
   }, [simState, showExport, showGallery, showHelp, canUndo, handleStartLayer, handleSave, handleRandomize, handleNewPainting, handleUndo]);
 
   return (
-    <main className="flex flex-col lg:flex-row h-[100dvh] bg-gray-950 overflow-hidden">
-      {/* Canvas */}
-      <div className="flex-1 flex items-center justify-center min-h-0 min-w-0 relative p-2 lg:p-4">
-        <PaintCanvas
-          settings={settings}
-          onSettingsChange={handleSettings}
-          simState={simState}
-          onSimStateChange={handleSimState}
-          pointsRef={pointsRef}
-          offscreenCanvasRef={offscreenRef}
-          loadImage={loadImage}
-          onImageLoaded={handleImageLoaded}
-        />
+    <main className="workshop">
+      <PaintCanvas settings={settings} onSettingsChange={handleSettings} simState={simState}
+        onSimStateChange={handleSimState} pointsRef={pointsRef} offscreenCanvasRef={offscreenRef}
+        loadImage={loadImage} onImageLoaded={handleImageLoaded} onStartLayer={handleStartLayer}
+        panelOpen={showPanel} onOpenPanel={() => setShowPanel(true)} onExport={() => setShowExport(true)} />
 
-        {/* Mobile toggle */}
-        <button onClick={() => setShowPanel(!showPanel)}
-          className="lg:hidden absolute top-3 right-3 w-10 h-10 rounded-full bg-gray-800/80 backdrop-blur text-white flex items-center justify-center z-30"
-          aria-label="Vis eller skjul kontroller">
-          {showPanel ? '✕' : '☰'}
-        </button>
-
-        {/* Status */}
-        {simState === 'running' && (
-          <div className="absolute top-3 left-3 flex items-center gap-2 bg-gray-900/80 backdrop-blur rounded-full px-3 py-1.5" role="status">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-xs text-gray-300">Maler...</span>
-          </div>
-        )}
-        {simState === 'paused' && (
-          <div className="absolute top-3 left-3 flex items-center gap-2 bg-gray-900/80 backdrop-blur rounded-full px-3 py-1.5" role="status">
-            <span className="w-2 h-2 rounded-full bg-amber-400" />
-            <span className="text-xs text-gray-300">Pauset</span>
-          </div>
-        )}
-        {simState === 'done' && (
-          <div className="absolute top-3 left-3 flex items-center gap-2 bg-gray-900/80 backdrop-blur rounded-full px-3 py-1.5" role="status">
-            <span className="w-2 h-2 rounded-full bg-indigo-400" />
-            <span className="text-xs text-gray-300">Ferdig</span>
-          </div>
-        )}
-
-        {/* Toast (share link copied / shared setup loaded) */}
-        {toast && (
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-gray-900/90 backdrop-blur rounded-full px-4 py-2 text-sm text-gray-200 shadow-lg z-30" role="status">
-            {toast}
-          </div>
-        )}
-      </div>
-
-      {/* Side panel */}
-      <aside className={`${showPanel ? 'translate-x-0' : 'translate-x-full'} lg:translate-x-0 fixed lg:static right-0 top-0 h-full w-80 bg-gray-900 overflow-y-auto border-l border-gray-800 transition-transform duration-300 z-20 lg:z-auto`}>
-        <ControlPanel
-          settings={settings}
-          onSettingsChange={handleSettings}
-          simState={simState}
-          onSimStateChange={handleSimState}
-          onStartLayer={handleStartLayer}
-          onExport={() => setShowExport(true)}
-          onSave={handleSave}
-          onShowGallery={() => setShowGallery(true)}
-          onRandomize={handleRandomize}
-          onNewPainting={handleNewPainting}
-          onUndo={handleUndo}
-          onShowHelp={() => setShowHelp(true)}
-          onShare={handleShare}
-          canUndo={canUndo}
-          saveMsg={saveMsg}
-        />
+      {showPanel && <div className="panel-backdrop" onClick={() => setShowPanel(false)} />}
+      <aside className="setup" hidden={!showPanel} aria-label="Oppsett">
+        <ControlPanel settings={settings} onSettingsChange={handleSettings} simState={simState}
+          onClose={() => setShowPanel(false)} onExport={() => setShowExport(true)}
+          onSave={handleSave} onShowGallery={() => setShowGallery(true)} onRandomize={handleRandomize}
+          onNewPainting={handleNewPainting} onUndo={handleUndo} onShowHelp={() => setShowHelp(true)}
+          onShare={handleShare} canUndo={canUndo} saveMsg={saveMsg} />
       </aside>
-
-      {/* Mobile overlay */}
-      {showPanel && <div className="lg:hidden fixed inset-0 bg-black/50 z-10" onClick={() => setShowPanel(false)} />}
+      {toast && <div className="toast" role="status">{toast}</div>}
 
       {/* Export */}
       {showExport && <ExportDialog pointsRef={pointsRef} settings={settings} onClose={() => setShowExport(false)} />}

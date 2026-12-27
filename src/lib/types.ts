@@ -1,28 +1,8 @@
-export interface PendulumComponent {
-  amplitude: number;
-  frequency: number;
-  phase: number;
-  damping: number;
-}
-
-export interface HarmonographConfig {
-  xComponents: PendulumComponent[];
-  yComponents: PendulumComponent[];
-  /** Airy precession rate Ω₀ (rad/s, signed by orbit direction). A real spherical
-   *  pendulum's elliptical orbit ROTATES slowly (Ω = ⅜·ω·a·b/L²) — this is what turns
-   *  a decaying ellipse into the round rosettes of real pendulum painting. */
-  precessionRate?: number;
-  /** Amplitude damping γ — precession slows as e^(-2γt) since Ω ∝ a·b. */
-  precessionDamping?: number;
-}
-
 /** Physical pendulum configuration — all art is derived from these real-world parameters */
 export interface PendulumConfig {
   /** String/rope length in meters (0.3–3.0). Determines natural frequency ω = √(g/L). */
   stringLength: number;
-  /** Ratio ωy/ωx (0.5–2.0). Models Y-string suspension geometry.
-   *  1.0 = symmetric → ellipse. ≈1.01–1.05 → rosette / petal patterns (viral videos).
-   *  Rational ratios like 3/2 → Lissajous figures. */
+  /** 1 = free spherical pendulum. Other values model directional stiffness. */
   frequencyRatio: number;
   /** Friction/damping coefficient (0.001–0.05). Higher = stops sooner. */
   damping: number;
@@ -104,6 +84,8 @@ export interface PaintPoint {
   viscosity?: number;
   brushType?: BrushType;
   speed?: number;
+  /** New bucket marks include the effect of contact speed in their radius. */
+  poured?: boolean;
   /** Deterministic seed so export replays identically to the live canvas. */
   seed?: number;
   /** Splash particles carry velocity (normalized units) for teardrop shaping. */
@@ -111,6 +93,8 @@ export interface PaintPoint {
   vy?: number;
   /** True for splash droplets (rendered with drawSplashDot, not as a stroke). */
   isSplash?: boolean;
+  /** A ballistic droplet stored at impact. Older galleries carry launch data. */
+  impact?: boolean;
   /** Wet-on-wet: render this point with multiply compositing (real pigment mixing). */
   blend?: boolean;
   /** Relief shadow: draw a faint offset shadow under this point (paintShadow was on). */
@@ -126,30 +110,6 @@ export interface PaintPoint {
    *  symmetry, so the export replays each point with ITS OWN symmetry — not the current
    *  global setting. Absent on older points → fall back to the setting passed in.
    *  Stored as a shared reference (one object per settings change), so it is cheap. */
-  sym?: SymmetrySettings;
-}
-
-export interface SplashParticle {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  radius: number;
-  color: string;
-  life: number;
-  decay: number;
-  /** Stable seed for this particle's deterministic appearance. */
-  seed: number;
-  /** Paint state at LAUNCH. The export replays the flight and splat from the stored
-   *  point's launch-time values, so the live landing must use the same ones — even if
-   *  the user moves the opacity/viscosity sliders while the droplet is mid-air.
-   *  (Viscosity also sets the air drag, i.e. WHERE the droplet lands.) */
-  opacity: number;
-  viscosity: number;
-  blend?: boolean;
-  shadow?: boolean;
-  /** Symmetry at launch — the landing splat must use the SAME symmetry as the stored
-   *  point, even if the user changes symmetry while the droplet is mid-air. */
   sym?: SymmetrySettings;
 }
 
